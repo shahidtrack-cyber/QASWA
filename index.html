@@ -1,8 +1,11 @@
-<!DOCTYPE html><html lang="ur">
+<!DOCTYPE html>
+<html lang="ur">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QASWA AI</title><style>
+<title>QASWA AI</title>
+
+<style>
 * {
     box-sizing: border-box;
 }
@@ -118,25 +121,48 @@ button:active {
     color: #ff7777;
     display: none;
 }
-</style></head><body><h1>QASWA</h1>
-<p class="subtitle">YOUR PERSONAL AI ASSISTANT</p><div class="circle idle" id="qwas">
+</style>
+</head>
+
+<body>
+
+<h1>QASWA</h1>
+<p class="subtitle">YOUR PERSONAL AI ASSISTANT</p>
+
+<div class="circle idle" id="qwas">
     <img
-        src="./happy-desert-camel-stockcake.jpg"
+        src="happy-desert-camel-stockcake.jpg"
         class="camel"
         id="camelImage"
         alt="QASWA Camel"
     >
-</div><p id="imageError">
+</div>
+
+<p id="imageError">
     Camel image not found. Please check image name.
-</p><h3 id="status">I'm Ready</h3><select id="language">
+</p>
+
+<h3 id="status">I'm Ready</h3>
+
+<select id="language">
     <option value="ur-PK">اردو</option>
     <option value="en-US">English</option>
     <option value="ar-SA">العربية</option>
-</select><br><button onclick="listen()">
+</select>
+
+<br>
+
+<button onclick="listen()">
     🎙️ Speak to QASWA
-</button><button onclick="testVoice()">
+</button>
+
+<button onclick="testVoice()">
     🔊 Test Voice
-</button><div id="result">QASWA is ready!</div><script>
+</button>
+
+<div id="result">QASWA is ready!</div>
+
+<script>
 
 const avatar = document.getElementById("qwas");
 const statusText = document.getElementById("status");
@@ -153,6 +179,7 @@ function setState(state, message) {
 }
 
 function speak(text) {
+
     if (!("speechSynthesis" in window)) {
         statusText.innerText = "Voice output not supported";
         return;
@@ -179,6 +206,7 @@ function speak(text) {
 }
 
 function testVoice() {
+
     let lang = document.getElementById("language").value;
 
     if (lang === "ur-PK") {
@@ -324,5 +352,7 @@ function listen() {
     }
 }
 
-</script></body>
+</script>
+
+</body>
 </html>
