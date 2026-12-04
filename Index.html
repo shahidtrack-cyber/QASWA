@@ -1,0 +1,94 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QASWA AI</title><style>
+body {
+    margin: 0;
+    background: #08111f;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+
+.container {
+    padding-top: 70px;
+}
+
+h1 {
+    color: #42e6c5;
+    font-size: 38px;
+    letter-spacing: 5px;
+}
+
+.circle {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: linear-gradient(135deg,#42e6c5,#1765b5);
+    margin: 50px auto 25px;
+    box-shadow: 0 0 35px #42e6c5;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    50% { transform: scale(1.08); }
+}
+
+p {
+    color: #b9c9d8;
+}
+
+button {
+    padding: 14px 30px;
+    border: none;
+    border-radius: 25px;
+    background: #42e6c5;
+    color: #08111f;
+    font-size: 17px;
+    margin-top: 20px;
+}
+
+select {
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 25px;
+}
+</style></head><body>
+<div class="container"><h1>QASWA</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p><div class="circle"></div><h2 id="status">Ready to Listen</h2><button onclick="listen()">🎙️ Start Listening</button>
+
+<br><select id="language">
+<option value="ur-PK">اردو</option>
+<option value="en-US">English</option>
+<option value="ar-SA">العربية</option>
+</select><p>Offline + Online AI Assistant</p></div><script>
+function listen() {
+    const status = document.getElementById("status");
+
+    if (!('webkitSpeechRecognition' in window)) {
+        status.innerText = "Voice recognition not supported";
+        return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+
+    recognition.lang = document.getElementById("language").value;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+        status.innerText = "Listening...";
+    };
+
+    recognition.onresult = (event) => {
+        status.innerText = event.results[0][0].transcript;
+    };
+
+    recognition.onerror = () => {
+        status.innerText = "Voice Error";
+    };
+
+    recognition.start();
+}
+</script></body>
+</html>
