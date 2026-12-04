@@ -1,38 +1,31 @@
-<!DOCTYPE html>
-<html>
+<!DOCTYPE html><html lang="ur">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QASWA AI</title>
-
-<style>
+<title>QASWA AI</title><style>
 body {
     background:#08111f;
     color:white;
-    font-family:Arial;
+    font-family:Arial,sans-serif;
     text-align:center;
-    padding:25px;
+    padding:20px;
 }
-
 h1 {
     color:#42e6c5;
     font-size:40px;
 }
-
 .circle {
     width:170px;
     height:170px;
     border-radius:50%;
     background:linear-gradient(blue,#42e6c5);
-    margin:50px auto;
+    margin:40px auto;
     box-shadow:0 0 35px #42e6c5;
     animation:pulse 2s infinite;
 }
-
 @keyframes pulse {
     50% {transform:scale(1.08);}
 }
-
 button,select {
     padding:14px;
     margin:10px;
@@ -40,123 +33,154 @@ button,select {
     border:none;
     font-size:16px;
 }
-
 button {
     background:#42e6c5;
+    cursor:pointer;
 }
-
 #result {
-    margin-top:30px;
+    margin-top:25px;
     font-size:18px;
+    white-space:pre-line;
 }
-</style>
-</head>
-
-<body>
-
-<h1>QASWA</h1>
-<p>YOUR PERSONAL AI ASSISTANT</p>
-
-<div class="circle"></div>
-
-<h3 id="status">I'm Ready</h3>
-
-<select id="language">
+</style></head><body><h1>QASWA</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p><div class="circle"></div><h3 id="status">I'm Ready</h3><select id="language">
 <option value="ur-PK">اردو</option>
 <option value="en-US">English</option>
 <option value="ar-SA">العربية</option>
-</select>
+</select><br><button onclick="listen()">🎙️ Speak to QASWA</button>
+<button onclick="testVoice()">🔊 Test Voice</button>
 
-<br>
-
-<button onclick="listen()">🎙️ Speak to QASWA</button>
-
-<button onclick="speak('Hello! I am QASWA.')">
-🔊 Test Voice
-</button>
-
-<div id="result"></div>
-
-<script>
-
+<div id="result">QASWA is ready!</div><script>
 function speak(text) {
+    let voice = new SpeechSynthesisUtterance(text);
+    voice.lang = document.getElementById("language").value;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(voice);
+}
 
-let voice = new SpeechSynthesisUtterance(text);
+function testVoice() {
+    let lang = document.getElementById("language").value;
 
-voice.lang = document.getElementById("language").value;
+    if (lang === "ur-PK") {
+        speak("السلام علیکم، میں قصواء ہوں۔");
+    } else if (lang === "ar-SA") {
+        speak("السلام عليكم، أنا قصواء.");
+    } else {
+        speak("Hello, I am QASWA.");
+    }
+}
 
-speechSynthesis.cancel();
-speechSynthesis.speak(voice);
+function getReply(message, lang) {
+    let text = message.toLowerCase();
 
+    if (
+        text.includes("السلام") ||
+        text.includes("assalam") ||
+        text.includes("hello") ||
+        text.includes("hi") ||
+        text.includes("سلام")
+    ) {
+        if (lang === "ur-PK") return "وعلیکم السلام! میں قصواء ہوں۔";
+        if (lang === "ar-SA") return "وعليكم السلام!";
+        return "Hello! How can I help you?";
+    }
+
+    if (
+        text.includes("وقت") ||
+        text.includes("time")
+    ) {
+        let time = new Date().toLocaleTimeString();
+        if (lang === "ur-PK") return "ابھی وقت ہے " + time;
+        if (lang === "ar-SA") return "الوقت الآن " + time;
+        return "The current time is " + time;
+    }
+
+    if (
+        text.includes("تاریخ") ||
+        text.includes("date")
+    ) {
+        let date = new Date().toLocaleDateString();
+        if (lang === "ur-PK") return "آج کی تاریخ ہے " + date;
+        if (lang === "ar-SA") return "تاريخ اليوم هو " + date;
+        return "Today's date is " + date;
+    }
+
+    if (
+        text.includes("نام") ||
+        text.includes("name") ||
+        text.includes("اسم")
+    ) {
+        if (lang === "ur-PK") return "میرا نام قصواء ہے۔";
+        if (lang === "ar-SA") return "اسمي قصواء.";
+        return "My name is QASWA.";
+    }
+
+    if (
+        text.includes("کون ہو") ||
+        text.includes("who are you")
+    ) {
+        if (lang === "ur-PK") return "میں آپ کی ذاتی اسسٹنٹ قصواء ہوں۔";
+        if (lang === "ar-SA") return "أنا مساعدتك الشخصية قصواء.";
+        return "I am your personal assistant QASWA.";
+    }
+
+    if (lang === "ur-PK") {
+        return "معذرت، یہ کمانڈ ابھی میری فہرست میں نہیں ہے۔";
+    }
+
+    if (lang === "ar-SA") {
+        return "عذراً، هذا الأمر غير متوفر حالياً.";
+    }
+
+    return "Sorry, I don't know this command yet.";
 }
 
 function listen() {
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
 
-if (!('webkitSpeechRecognition' in window)) {
-document.getElementById("status").innerText =
-"Voice recognition not supported";
-return;
+    if (!SpeechRecognition) {
+        document.getElementById("status").innerText =
+            "Voice recognition not supported";
+        return;
+    }
+
+    let recognition = new SpeechRecognition();
+    let lang = document.getElementById("language").value;
+
+    recognition.lang = lang;
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+        document.getElementById("status").innerText =
+            "QASWA Listening...";
+    };
+
+    recognition.onresult = function(event) {
+        let message = event.results[0][0].transcript;
+
+        let reply = getReply(message, lang);
+
+        document.getElementById("result").innerText =
+            "You: " + message + "\nQASWA: " + reply;
+
+        document.getElementById("status").innerText =
+            "QASWA Speaking...";
+
+        speak(reply);
+    };
+
+    recognition.onerror = function() {
+        document.getElementById("status").innerText =
+            "Voice Error - Please try again";
+    };
+
+    recognition.onend = function() {
+        document.getElementById("status").innerText = "I'm Ready";
+    };
+
+    recognition.start();
 }
-
-let recognition = new webkitSpeechRecognition();
-
-recognition.lang =
-document.getElementById("language").value;
-
-recognition.continuous = false;
-
-recognition.onstart = function() {
-document.getElementById("status").innerText =
-"QASWA Listening...";
-};
-
-recognition.onresult = function(event) {
-
-let message =
-event.results[0][0].transcript;
-
-document.getElementById("result").innerText =
-"You: " + message;
-
-document.getElementById("status").innerText =
-"QASWA Thinking...";
-
-let lang = document.getElementById("language").value;
-
-let reply;
-
-if(lang === "ur-PK") {
-reply = "جی، میں آپ کی بات سن رہی ہوں۔";
-}
-else if(lang === "ar-SA") {
-reply = "نعم، أنا أستمع إليك.";
-}
-else {
-reply = "Yes, I am listening to you.";
-}
-
-document.getElementById("result").innerText +=
-"\nQASWA: " + reply;
-
-speak(reply);
-
-};
-
-recognition.onerror = function() {
-document.getElementById("status").innerText =
-"Voice Error";
-};
-
-recognition.onend = function() {
-document.getElementById("status").innerText =
-"Ready";
-};
-
-recognition.start();
-
-}
-
-</script>
-
-</body>
+</script></body>
 </html>
