@@ -1,94 +1,162 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QASWA AI</title><style>
-body {
-    margin: 0;
-    background: #08111f;
-    color: white;
-    font-family: Arial, sans-serif;
-    text-align: center;
-}
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QASWA AI</title>
 
-.container {
-    padding-top: 70px;
+<style>
+body {
+    background:#08111f;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    padding:25px;
 }
 
 h1 {
-    color: #42e6c5;
-    font-size: 38px;
-    letter-spacing: 5px;
+    color:#42e6c5;
+    font-size:40px;
 }
 
 .circle {
-    width: 180px;
-    height: 180px;
-    border-radius: 50%;
-    background: linear-gradient(135deg,#42e6c5,#1765b5);
-    margin: 50px auto 25px;
-    box-shadow: 0 0 35px #42e6c5;
-    animation: pulse 2s infinite;
+    width:170px;
+    height:170px;
+    border-radius:50%;
+    background:linear-gradient(blue,#42e6c5);
+    margin:50px auto;
+    box-shadow:0 0 35px #42e6c5;
+    animation:pulse 2s infinite;
 }
 
 @keyframes pulse {
-    50% { transform: scale(1.08); }
+    50% {transform:scale(1.08);}
 }
 
-p {
-    color: #b9c9d8;
+button,select {
+    padding:14px;
+    margin:10px;
+    border-radius:20px;
+    border:none;
+    font-size:16px;
 }
 
 button {
-    padding: 14px 30px;
-    border: none;
-    border-radius: 25px;
-    background: #42e6c5;
-    color: #08111f;
-    font-size: 17px;
-    margin-top: 20px;
+    background:#42e6c5;
 }
 
-select {
-    padding: 10px;
-    border-radius: 10px;
-    margin-top: 25px;
+#result {
+    margin-top:30px;
+    font-size:18px;
 }
-</style></head><body>
-<div class="container"><h1>QASWA</h1>
-<p>YOUR PERSONAL AI ASSISTANT</p><div class="circle"></div><h2 id="status">Ready to Listen</h2><button onclick="listen()">🎙️ Start Listening</button>
+</style>
+</head>
 
-<br><select id="language">
+<body>
+
+<h1>QASWA</h1>
+<p>YOUR PERSONAL AI ASSISTANT</p>
+
+<div class="circle"></div>
+
+<h3 id="status">I'm Ready</h3>
+
+<select id="language">
 <option value="ur-PK">اردو</option>
 <option value="en-US">English</option>
 <option value="ar-SA">العربية</option>
-</select><p>Offline + Online AI Assistant</p></div><script>
-function listen() {
-    const status = document.getElementById("status");
+</select>
 
-    if (!('webkitSpeechRecognition' in window)) {
-        status.innerText = "Voice recognition not supported";
-        return;
-    }
+<br>
 
-    const recognition = new webkitSpeechRecognition();
+<button onclick="listen()">🎙️ Speak to QASWA</button>
 
-    recognition.lang = document.getElementById("language").value;
-    recognition.continuous = false;
+<button onclick="speak('Hello! I am QASWA.')">
+🔊 Test Voice
+</button>
 
-    recognition.onstart = () => {
-        status.innerText = "Listening...";
-    };
+<div id="result"></div>
 
-    recognition.onresult = (event) => {
-        status.innerText = event.results[0][0].transcript;
-    };
+<script>
 
-    recognition.onerror = () => {
-        status.innerText = "Voice Error";
-    };
+function speak(text) {
 
-    recognition.start();
+let voice = new SpeechSynthesisUtterance(text);
+
+voice.lang = document.getElementById("language").value;
+
+speechSynthesis.cancel();
+speechSynthesis.speak(voice);
+
 }
-</script></body>
+
+function listen() {
+
+if (!('webkitSpeechRecognition' in window)) {
+document.getElementById("status").innerText =
+"Voice recognition not supported";
+return;
+}
+
+let recognition = new webkitSpeechRecognition();
+
+recognition.lang =
+document.getElementById("language").value;
+
+recognition.continuous = false;
+
+recognition.onstart = function() {
+document.getElementById("status").innerText =
+"QASWA Listening...";
+};
+
+recognition.onresult = function(event) {
+
+let message =
+event.results[0][0].transcript;
+
+document.getElementById("result").innerText =
+"You: " + message;
+
+document.getElementById("status").innerText =
+"QASWA Thinking...";
+
+let lang = document.getElementById("language").value;
+
+let reply;
+
+if(lang === "ur-PK") {
+reply = "جی، میں آپ کی بات سن رہی ہوں۔";
+}
+else if(lang === "ar-SA") {
+reply = "نعم، أنا أستمع إليك.";
+}
+else {
+reply = "Yes, I am listening to you.";
+}
+
+document.getElementById("result").innerText +=
+"\nQASWA: " + reply;
+
+speak(reply);
+
+};
+
+recognition.onerror = function() {
+document.getElementById("status").innerText =
+"Voice Error";
+};
+
+recognition.onend = function() {
+document.getElementById("status").innerText =
+"Ready";
+};
+
+recognition.start();
+
+}
+
+</script>
+
+</body>
 </html>
