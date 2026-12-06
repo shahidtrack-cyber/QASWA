@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QASWA AI Assistant</title>
+<title>QASWA AI 3.0</title>
 
 <style>
 * { box-sizing: border-box; }
@@ -13,7 +13,7 @@ body {
     color: white;
     font-family: Arial, sans-serif;
     text-align: center;
-    padding: 20px;
+    padding: 15px;
     margin: 0;
 }
 
@@ -32,8 +32,8 @@ h1 {
     width: 250px;
     height: 250px;
     border-radius: 50%;
-    background: radial-gradient(circle, #183d62, #071321);
-    margin: 35px auto;
+    background: radial-gradient(circle,#183d62,#071321);
+    margin: 30px auto;
     box-shadow: 0 0 35px #42e6c5;
     border: 4px solid #42e6c5;
     overflow: hidden;
@@ -47,7 +47,7 @@ h1 {
 }
 
 #qwas.idle .camel {
-    animation: idle 3s infinite ease-in-out;
+    animation: idle 3s infinite;
 }
 
 #qwas.listen .camel {
@@ -75,10 +75,10 @@ h1 {
     font-size: 20px;
 }
 
-select, button {
-    padding: 14px;
-    margin: 8px;
-    border-radius: 25px;
+select,button,input {
+    padding: 13px;
+    margin: 7px;
+    border-radius: 20px;
     border: none;
     font-size: 16px;
 }
@@ -87,15 +87,15 @@ button {
     background: #42e6c5;
     color: #08111f;
     font-weight: bold;
-    cursor: pointer;
 }
 
-button:active {
-    transform: scale(.96);
+input {
+    width: 85%;
+    max-width: 400px;
 }
 
 #result {
-    margin: 25px auto;
+    margin: 20px auto;
     padding: 15px;
     max-width: 450px;
     font-size: 18px;
@@ -104,10 +104,6 @@ button:active {
     overflow-wrap: anywhere;
 }
 
-#imageError {
-    color: #ff7777;
-    display: none;
-}
 </style>
 </head>
 
@@ -117,29 +113,32 @@ button:active {
 <p class="subtitle">YOUR PERSONAL AI ASSISTANT</p>
 
 <div class="circle idle" id="qwas">
-    <img src="happy-desert-camel-stockcake.jpg"
-         class="camel"
-         id="camelImage"
-         alt="QASWA">
+<img src="happy-desert-camel-stockcake.jpg"
+class="camel" alt="QASWA">
 </div>
-
-<p id="imageError">Camel image not found.</p>
 
 <h3 id="status">QASWA Ready</h3>
 
 <select id="language">
-    <option value="ur-PK">اردو</option>
-    <option value="en-US">English</option>
-    <option value="ar-SA">العربية</option>
+<option value="ur-PK">اردو</option>
+<option value="en-US">English</option>
+<option value="ar-SA">العربية</option>
 </select>
 
 <br>
 
-<button onclick="listen()">🎙️ Speak to QASWA</button>
+<input type="text" id="question"
+placeholder="Ask QASWA anything...">
 
+<br>
+
+<button onclick="askText()">Ask QASWA</button>
+<button onclick="listen()">🎙️ Speak</button>
 <button onclick="testVoice()">🔊 Test Voice</button>
 
-<div id="result">السلام علیکم! میں قصواء ہوں۔</div>
+<div id="result">
+السلام علیکم! میں قصواء ہوں۔ آپ کی خدمت کے لیے تیار ہوں۔
+</div>
 
 <script>
 
@@ -147,41 +146,31 @@ const avatar = document.getElementById("qwas");
 const statusText = document.getElementById("status");
 const result = document.getElementById("result");
 
-document.getElementById("camelImage").onerror = function() {
-    document.getElementById("imageError").style.display = "block";
-};
-
-function setState(state, message) {
-    avatar.classList.remove("idle", "listen", "talk");
-    avatar.classList.add(state);
+function setState(state,message) {
+    avatar.className = "circle " + state;
     statusText.innerText = message;
+}
+
+function getLanguage() {
+    return document.getElementById("language").value;
 }
 
 function speak(text) {
 
-    if (!("speechSynthesis" in window)) {
-        statusText.innerText = "Voice not supported";
-        return;
-    }
+    if (!("speechSynthesis" in window)) return;
 
     speechSynthesis.cancel();
 
     let voice = new SpeechSynthesisUtterance(text);
-
-    voice.lang = document.getElementById("language").value;
+    voice.lang = getLanguage();
     voice.rate = 0.9;
-    voice.pitch = 1;
 
-    voice.onstart = function() {
-        setState("talk", "QASWA Speaking...");
+    voice.onstart = () => {
+        setState("talk","QASWA Speaking...");
     };
 
-    voice.onend = function() {
-        setState("idle", "QASWA Ready");
-    };
-
-    voice.onerror = function() {
-        setState("idle", "Voice Error");
+    voice.onend = () => {
+        setState("idle","QASWA Ready");
     };
 
     speechSynthesis.speak(voice);
@@ -189,116 +178,106 @@ function speak(text) {
 
 function testVoice() {
 
-    let lang = document.getElementById("language").value;
+    let lang = getLanguage();
 
-    if (lang === "ur-PK") {
-        speak("السلام علیکم، میں قصواء ہوں۔ آپ کی خدمت کے لیے تیار ہوں۔");
-    } else if (lang === "ar-SA") {
+    if(lang === "ur-PK")
+        speak("السلام علیکم، میں قصواء ہوں۔");
+
+    else if(lang === "ar-SA")
         speak("السلام عليكم، أنا قصواء.");
-    } else {
-        speak("Hello, I am QASWA. How can I help you?");
-    }
+
+    else
+        speak("Hello! I am QASWA.");
 }
 
-// WEBSITE COMMANDS
+function openWebsite(text) {
 
-function openWebsite(message, lang) {
-
-    let text = message.toLowerCase();
+    let t = text.toLowerCase();
 
     let sites = [
-        {
-            keys: ["google", "گوگل"],
-            url: "https://www.google.com",
-            name: "Google"
-        },
-        {
-            keys: ["youtube", "یوٹیوب"],
-            url: "https://www.youtube.com",
-            name: "YouTube"
-        },
-        {
-            keys: ["whatsapp", "واٹس ایپ"],
-            url: "https://wa.me/",
-            name: "WhatsApp"
-        }
+        ["google","https://www.google.com"],
+        ["گوگل","https://www.google.com"],
+        ["youtube","https://www.youtube.com"],
+        ["یوٹیوب","https://www.youtube.com"],
+        ["whatsapp","https://wa.me/"],
+        ["واٹس ایپ","https://wa.me/"]
     ];
 
-    for (let site of sites) {
+    for(let item of sites) {
 
-        if (site.keys.some(key => text.includes(key))) {
-
-            let win = window.open(site.url, "_blank");
-
-            if (!win) {
-                return lang === "ur-PK"
-                    ? site.name + " نہیں کھل سکا۔ براہ کرم لنک پر دوبارہ کلک کریں۔"
-                    : "Please allow popups to open " + site.name;
-            }
-
-            return lang === "ur-PK"
-                ? site.name + " کھول رہی ہوں۔"
-                : lang === "ar-SA"
-                ? "جاري فتح " + site.name
-                : "Opening " + site.name;
+        if(t.includes(item[0])) {
+            window.open(item[1],"_blank");
+            return true;
         }
     }
 
-    return null;
+    return false;
 }
 
-// CALCULATOR
+// WIKIPEDIA ONLINE SEARCH
 
-function calculate(message) {
+async function searchKnowledge(question) {
 
-    let match = message.match(
-        /(?:calculate|calculator|حساب|جمع|ضرب)\s*([0-9+\-*/().\s]+)/i
-    );
+    let lang = getLanguage();
 
-    if (!match) return null;
+    let wikiLang =
+        lang === "ur-PK" ? "ur" :
+        lang === "ar-SA" ? "ar" : "en";
 
-    let expression = match[1];
-
-    if (!/^[0-9+\-*/().\s]+$/.test(expression)) {
-        return null;
-    }
+    let api =
+        "https://" + wikiLang +
+        ".wikipedia.org/w/api.php?" +
+        "action=query&list=search&srsearch=" +
+        encodeURIComponent(question) +
+        "&format=json&origin=*&utf8=1";
 
     try {
-        let answer = Function(
-            '"use strict"; return (' + expression + ')'
-        )();
 
-        if (!Number.isFinite(answer)) return null;
+        let response = await fetch(api);
 
-        return "Answer is " + answer;
+        if(!response.ok) {
+            throw new Error("Network error");
+        }
 
-    } catch (error) {
+        let data = await response.json();
+
+        if(!data.query.search.length) {
+            return null;
+        }
+
+        let first = data.query.search[0];
+
+        let summary =
+            first.snippet.replace(/<[^>]*>/g,"");
+
+        return first.title + "\n" + summary;
+
+    } catch(error) {
+
         return null;
     }
 }
 
-// MAIN REPLY SYSTEM
+// MAIN AI SYSTEM
 
-function getReply(message, lang) {
+async function getReply(message) {
 
     let text = message.toLowerCase();
+    let lang = getLanguage();
 
-    if (
-        text.includes("السلام") ||
+    if(
         text.includes("سلام") ||
         text.includes("hello") ||
         text.includes("hi")
     ) {
-        if (lang === "ur-PK")
-            return "وعلیکم السلام! آپ کیسے ہیں؟ میں قصواء ہوں۔";
-
-        if (lang === "ar-SA")
-            return "وعليكم السلام! كيف حالك؟";
-
-        return "Hello! How can I help you?";
+        return lang === "ur-PK"
+        ? "وعلیکم السلام! آپ کیسے ہیں؟"
+        : lang === "ar-SA"
+        ? "وعليكم السلام!"
+        : "Hello! How can I help you?";
     }
 
-    if (
+    if(
         text.includes("google") ||
         text.includes("youtube") ||
         text.includes("whatsapp") ||
@@ -306,141 +285,175 @@ function getReply(message, lang) {
         text.includes("یوٹیوب") ||
         text.includes("واٹس ایپ")
     ) {
-        return openWebsite(message, lang);
+        openWebsite(message);
+
+        return lang === "ur-PK"
+        ? "آپ کی ویب سائٹ کھول رہی ہوں۔"
+        : "Opening your website.";
     }
 
-    let answer = calculate(message);
-
-    if (answer) return answer;
-
-    if (
-        text.includes("وقت") ||
-        text.includes("time")
+    if(
+        text.includes("time") ||
+        text.includes("وقت")
     ) {
-        let time = new Date().toLocaleTimeString();
-
-        if (lang === "ur-PK")
-            return "ابھی وقت ہے " + time;
-
-        if (lang === "ar-SA")
-            return "الوقت الآن " + time;
-
-        return "The current time is " + time;
+        return lang === "ur-PK"
+        ? "ابھی وقت ہے " + new Date().toLocaleTimeString()
+        : "Current time is " + new Date().toLocaleTimeString();
     }
 
-    if (
-        text.includes("تاریخ") ||
-        text.includes("date")
+    if(
+        text.includes("date") ||
+        text.includes("تاریخ")
     ) {
-        let date = new Date().toLocaleDateString();
-
-        if (lang === "ur-PK")
-            return "آج کی تاریخ ہے " + date;
-
-        if (lang === "ar-SA")
-            return "تاريخ اليوم هو " + date;
-
-        return "Today's date is " + date;
+        return lang === "ur-PK"
+        ? "آج کی تاریخ ہے " + new Date().toLocaleDateString()
+        : "Today's date is " + new Date().toLocaleDateString();
     }
 
-    if (
+    if(
         text.includes("نام") ||
-        text.includes("name") ||
-        text.includes("اسم")
+        text.includes("name")
     ) {
-        if (lang === "ur-PK")
-            return "میرا نام قصواء ہے۔";
-
-        if (lang === "ar-SA")
-            return "اسمي قصواء.";
-
-        return "My name is QASWA.";
+        return lang === "ur-PK"
+        ? "میرا نام قصواء ہے۔"
+        : "My name is QASWA.";
     }
 
-    if (
-        text.includes("تم کون") ||
-        text.includes("who are you")
-    ) {
-        if (lang === "ur-PK")
-            return "میں قصواء ہوں، آپ کی پرسنل وائس اسسٹنٹ۔";
+    // Basic calculator
+    let expression = text.match(
+        /(?:calculate|حساب)\s*([0-9+\-*/().\s]+)/
+    );
 
-        return "I am QASWA, your personal voice assistant.";
+    if(expression) {
+
+        try {
+
+            let exp = expression[1];
+
+            if(!/^[0-9+\-*/().\s]+$/.test(exp))
+                throw new Error();
+
+            let answer = Function(
+                '"use strict";return (' + exp + ')'
+            )();
+
+            if(!Number.isFinite(answer))
+                throw new Error();
+
+            return "Answer: " + answer;
+
+        } catch(e) {
+
+            return "Calculation error.";
+        }
     }
 
-    if (lang === "ur-PK")
-        return "معذرت، یہ کمانڈ ابھی میرے پاس موجود نہیں۔";
+    // Online knowledge search
+    statusText.innerText = "Searching Knowledge...";
 
-    if (lang === "ar-SA")
-        return "عذراً، هذا الأمر غير متوفر حالياً.";
+    let knowledge = await searchKnowledge(message);
 
-    return "Sorry, I don't know this command yet.";
+    if(knowledge) {
+        return knowledge;
+    }
+
+    return lang === "ur-PK"
+    ? "معذرت، مجھے اس سوال کا جواب نہیں ملا۔ انٹرنیٹ کنکشن چیک کریں۔"
+    : "Sorry, I could not find an answer. Check your internet connection.";
 }
 
-// VOICE RECOGNITION
+// TEXT INPUT
+
+async function askText() {
+
+    let question =
+        document.getElementById("question").value.trim();
+
+    if(!question) return;
+
+    result.innerText = "You: " + question;
+
+    await processQuestion(question);
+}
+
+// PROCESS QUESTION
+
+async function processQuestion(message) {
+
+    setState("listen","QASWA Thinking...");
+
+    result.innerText += "\n\nQASWA is thinking...";
+
+    let reply = await getReply(message);
+
+    result.innerText =
+        "You: " + message +
+        "\n\nQASWA: " + reply;
+
+    speak(reply);
+}
+
+// VOICE INPUT
 
 function listen() {
 
-    const SpeechRecognition =
+    const Recognition =
         window.SpeechRecognition ||
         window.webkitSpeechRecognition;
 
-    if (!SpeechRecognition) {
-
-        statusText.innerText = "Voice recognition not supported";
+    if(!Recognition) {
 
         result.innerText =
-            "Please use Google Chrome.";
+            "Voice recognition is not supported. Use Chrome.";
 
         return;
     }
 
-    let recognition = new SpeechRecognition();
+    let recognition = new Recognition();
 
-    let lang = document.getElementById("language").value;
-
-    recognition.lang = lang;
+    recognition.lang = getLanguage();
     recognition.continuous = false;
     recognition.interimResults = false;
 
-    recognition.onstart = function() {
-        setState("listen", "QASWA Listening...");
+    recognition.onstart = () => {
+        setState("listen","QASWA Listening...");
         result.innerText = "I'm listening...";
     };
 
-    recognition.onresult = function(event) {
+    recognition.onresult = async (event) => {
 
         let message = event.results[0][0].transcript;
 
-        let reply = getReply(message, lang);
-
-        result.innerText =
-            "You: " + message +
-            "\nQASWA: " + reply;
-
-        speak(reply);
+        await processQuestion(message);
     };
 
-    recognition.onerror = function(event) {
+    recognition.onerror = (event) => {
 
-        setState("idle", "Voice Error: " + event.error);
+        setState("idle","Voice Error");
 
-        result.innerText =
-            "Microphone error: " + event.error;
+        result.innerText = event.error;
     };
 
-    recognition.onend = function() {
+    recognition.onend = () => {
 
-        if (!speechSynthesis.speaking) {
-            setState("idle", "QASWA Ready");
+        if(!speechSynthesis.speaking) {
+            setState("idle","QASWA Ready");
         }
     };
 
-    try {
-        recognition.start();
-    } catch(error) {
-        setState("idle", "Please try again");
-    }
+    recognition.start();
 }
+
+// ENTER KEY
+
+document.getElementById("question")
+.addEventListener("keydown",function(event) {
+
+    if(event.key === "Enter") {
+        askText();
+    }
+
+});
 
 </script>
 
