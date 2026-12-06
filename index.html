@@ -3,12 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QASWA AI</title>
+<title>QASWA AI Assistant</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     background: #08111f;
@@ -21,26 +19,24 @@ body {
 
 h1 {
     color: #42e6c5;
-    font-size: 40px;
-    margin-top: 30px;
+    font-size: 42px;
+    margin-top: 25px;
 }
 
 .subtitle {
-    font-size: 17px;
+    color: #bbb;
+    letter-spacing: 2px;
 }
 
 .circle {
-    width: 270px;
-    height: 270px;
+    width: 250px;
+    height: 250px;
     border-radius: 50%;
     background: radial-gradient(circle, #183d62, #071321);
-    margin: 40px auto;
+    margin: 35px auto;
     box-shadow: 0 0 35px #42e6c5;
     border: 4px solid #42e6c5;
     overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
 }
 
 .camel {
@@ -48,59 +44,50 @@ h1 {
     height: 100%;
     object-fit: cover;
     object-position: center 25%;
-    transition: transform .3s;
 }
 
 #qwas.idle .camel {
-    animation: idleMove 3s infinite ease-in-out;
+    animation: idle 3s infinite ease-in-out;
 }
 
 #qwas.listen .camel {
-    animation: listenMove .7s infinite alternate;
+    animation: listen .7s infinite alternate;
 }
 
 #qwas.talk .camel {
-    animation: talkMove .3s infinite alternate;
+    animation: talk .3s infinite alternate;
 }
 
-@keyframes idleMove {
-    50% { transform: scale(1.03); }
+@keyframes idle {
+    50% { transform: scale(1.04); }
 }
 
-@keyframes listenMove {
-    from { transform: scale(1); }
-    to { transform: scale(1.06); }
+@keyframes listen {
+    to { transform: scale(1.07); }
 }
 
-@keyframes talkMove {
-    from { transform: scale(1); }
+@keyframes talk {
     to { transform: scale(1.05); }
 }
 
 #status {
-    font-size: 21px;
-    margin: 20px;
     color: #42e6c5;
+    font-size: 20px;
 }
 
 select, button {
-    padding: 15px;
-    margin: 10px;
+    padding: 14px;
+    margin: 8px;
     border-radius: 25px;
     border: none;
-    font-size: 17px;
-}
-
-select {
-    background: white;
-    color: #111;
+    font-size: 16px;
 }
 
 button {
     background: #42e6c5;
     color: #08111f;
-    cursor: pointer;
     font-weight: bold;
+    cursor: pointer;
 }
 
 button:active {
@@ -112,7 +99,7 @@ button:active {
     padding: 15px;
     max-width: 450px;
     font-size: 18px;
-    line-height: 1.7;
+    line-height: 1.8;
     white-space: pre-line;
     overflow-wrap: anywhere;
 }
@@ -130,19 +117,15 @@ button:active {
 <p class="subtitle">YOUR PERSONAL AI ASSISTANT</p>
 
 <div class="circle idle" id="qwas">
-    <img
-        src="happy-desert-camel-stockcake.jpg"
-        class="camel"
-        id="camelImage"
-        alt="QASWA Camel"
-    >
+    <img src="happy-desert-camel-stockcake.jpg"
+         class="camel"
+         id="camelImage"
+         alt="QASWA">
 </div>
 
-<p id="imageError">
-    Camel image not found. Please check image name.
-</p>
+<p id="imageError">Camel image not found.</p>
 
-<h3 id="status">I'm Ready</h3>
+<h3 id="status">QASWA Ready</h3>
 
 <select id="language">
     <option value="ur-PK">اردو</option>
@@ -152,15 +135,11 @@ button:active {
 
 <br>
 
-<button onclick="listen()">
-    🎙️ Speak to QASWA
-</button>
+<button onclick="listen()">🎙️ Speak to QASWA</button>
 
-<button onclick="testVoice()">
-    🔊 Test Voice
-</button>
+<button onclick="testVoice()">🔊 Test Voice</button>
 
-<div id="result">QASWA is ready!</div>
+<div id="result">السلام علیکم! میں قصواء ہوں۔</div>
 
 <script>
 
@@ -181,25 +160,28 @@ function setState(state, message) {
 function speak(text) {
 
     if (!("speechSynthesis" in window)) {
-        statusText.innerText = "Voice output not supported";
+        statusText.innerText = "Voice not supported";
         return;
     }
 
     speechSynthesis.cancel();
 
     let voice = new SpeechSynthesisUtterance(text);
+
     voice.lang = document.getElementById("language").value;
+    voice.rate = 0.9;
+    voice.pitch = 1;
 
     voice.onstart = function() {
         setState("talk", "QASWA Speaking...");
     };
 
     voice.onend = function() {
-        setState("idle", "I'm Ready");
+        setState("idle", "QASWA Ready");
     };
 
     voice.onerror = function() {
-        setState("idle", "Voice Output Error");
+        setState("idle", "Voice Error");
     };
 
     speechSynthesis.speak(voice);
@@ -210,13 +192,92 @@ function testVoice() {
     let lang = document.getElementById("language").value;
 
     if (lang === "ur-PK") {
-        speak("السلام علیکم، میں قصواء ہوں۔");
+        speak("السلام علیکم، میں قصواء ہوں۔ آپ کی خدمت کے لیے تیار ہوں۔");
     } else if (lang === "ar-SA") {
         speak("السلام عليكم، أنا قصواء.");
     } else {
-        speak("Hello, I am QASWA.");
+        speak("Hello, I am QASWA. How can I help you?");
     }
 }
+
+// WEBSITE COMMANDS
+
+function openWebsite(message, lang) {
+
+    let text = message.toLowerCase();
+
+    let sites = [
+        {
+            keys: ["google", "گوگل"],
+            url: "https://www.google.com",
+            name: "Google"
+        },
+        {
+            keys: ["youtube", "یوٹیوب"],
+            url: "https://www.youtube.com",
+            name: "YouTube"
+        },
+        {
+            keys: ["whatsapp", "واٹس ایپ"],
+            url: "https://wa.me/",
+            name: "WhatsApp"
+        }
+    ];
+
+    for (let site of sites) {
+
+        if (site.keys.some(key => text.includes(key))) {
+
+            let win = window.open(site.url, "_blank");
+
+            if (!win) {
+                return lang === "ur-PK"
+                    ? site.name + " نہیں کھل سکا۔ براہ کرم لنک پر دوبارہ کلک کریں۔"
+                    : "Please allow popups to open " + site.name;
+            }
+
+            return lang === "ur-PK"
+                ? site.name + " کھول رہی ہوں۔"
+                : lang === "ar-SA"
+                ? "جاري فتح " + site.name
+                : "Opening " + site.name;
+        }
+    }
+
+    return null;
+}
+
+// CALCULATOR
+
+function calculate(message) {
+
+    let match = message.match(
+        /(?:calculate|calculator|حساب|جمع|ضرب)\s*([0-9+\-*/().\s]+)/i
+    );
+
+    if (!match) return null;
+
+    let expression = match[1];
+
+    if (!/^[0-9+\-*/().\s]+$/.test(expression)) {
+        return null;
+    }
+
+    try {
+        let answer = Function(
+            '"use strict"; return (' + expression + ')'
+        )();
+
+        if (!Number.isFinite(answer)) return null;
+
+        return "Answer is " + answer;
+
+    } catch (error) {
+        return null;
+    }
+}
+
+// MAIN REPLY SYSTEM
 
 function getReply(message, lang) {
 
@@ -229,13 +290,28 @@ function getReply(message, lang) {
         text.includes("hi")
     ) {
         if (lang === "ur-PK")
-            return "وعلیکم السلام! میں قصواء ہوں۔";
+            return "وعلیکم السلام! آپ کیسے ہیں؟ میں قصواء ہوں۔";
 
         if (lang === "ar-SA")
-            return "وعليكم السلام!";
+            return "وعليكم السلام! كيف حالك؟";
 
         return "Hello! How can I help you?";
     }
+
+    if (
+        text.includes("google") ||
+        text.includes("youtube") ||
+        text.includes("whatsapp") ||
+        text.includes("گوگل") ||
+        text.includes("یوٹیوب") ||
+        text.includes("واٹس ایپ")
+    ) {
+        return openWebsite(message, lang);
+    }
+
+    let answer = calculate(message);
+
+    if (answer) return answer;
 
     if (
         text.includes("وقت") ||
@@ -281,14 +357,26 @@ function getReply(message, lang) {
         return "My name is QASWA.";
     }
 
+    if (
+        text.includes("تم کون") ||
+        text.includes("who are you")
+    ) {
+        if (lang === "ur-PK")
+            return "میں قصواء ہوں، آپ کی پرسنل وائس اسسٹنٹ۔";
+
+        return "I am QASWA, your personal voice assistant.";
+    }
+
     if (lang === "ur-PK")
-        return "معذرت، یہ کمانڈ ابھی میری فہرست میں نہیں ہے۔";
+        return "معذرت، یہ کمانڈ ابھی میرے پاس موجود نہیں۔";
 
     if (lang === "ar-SA")
         return "عذراً، هذا الأمر غير متوفر حالياً.";
 
     return "Sorry, I don't know this command yet.";
 }
+
+// VOICE RECOGNITION
 
 function listen() {
 
@@ -297,9 +385,12 @@ function listen() {
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
+
         statusText.innerText = "Voice recognition not supported";
+
         result.innerText =
-            "Please open QASWA in a supported browser such as Chrome.";
+            "Please use Google Chrome.";
+
         return;
     }
 
@@ -334,13 +425,13 @@ function listen() {
         setState("idle", "Voice Error: " + event.error);
 
         result.innerText =
-            "Microphone error: " + event.error +
-            "\nPlease check microphone permission and browser support.";
+            "Microphone error: " + event.error;
     };
 
     recognition.onend = function() {
+
         if (!speechSynthesis.speaking) {
-            setState("idle", "I'm Ready");
+            setState("idle", "QASWA Ready");
         }
     };
 
@@ -348,7 +439,6 @@ function listen() {
         recognition.start();
     } catch(error) {
         setState("idle", "Please try again");
-        result.innerText = error.message;
     }
 }
 
