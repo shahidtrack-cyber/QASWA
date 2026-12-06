@@ -3,105 +3,109 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QASWA AI 3.0</title>
+<title>QASWA AI 3.1</title>
 
 <style>
-* { box-sizing: border-box; }
+* { box-sizing:border-box; }
 
 body {
-    background: #08111f;
-    color: white;
-    font-family: Arial, sans-serif;
-    text-align: center;
-    padding: 15px;
-    margin: 0;
+    background:#08111f;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+    padding:15px;
+    margin:0;
 }
 
 h1 {
-    color: #42e6c5;
-    font-size: 42px;
-    margin-top: 25px;
+    color:#42e6c5;
+    font-size:42px;
+    margin-top:25px;
 }
 
 .subtitle {
-    color: #bbb;
-    letter-spacing: 2px;
+    color:#bbb;
+    letter-spacing:2px;
 }
 
 .circle {
-    width: 250px;
-    height: 250px;
-    border-radius: 50%;
-    background: radial-gradient(circle,#183d62,#071321);
-    margin: 30px auto;
-    box-shadow: 0 0 35px #42e6c5;
-    border: 4px solid #42e6c5;
-    overflow: hidden;
+    width:250px;
+    height:250px;
+    border-radius:50%;
+    margin:30px auto;
+    border:4px solid #42e6c5;
+    overflow:hidden;
+    box-shadow:0 0 35px #42e6c5;
 }
 
 .camel {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 25%;
+    width:100%;
+    height:100%;
+    object-fit:cover;
 }
 
 #qwas.idle .camel {
-    animation: idle 3s infinite;
+    animation:idle 3s infinite;
 }
 
 #qwas.listen .camel {
-    animation: listen .7s infinite alternate;
+    animation:listen .7s infinite alternate;
 }
 
 #qwas.talk .camel {
-    animation: talk .3s infinite alternate;
+    animation:talk .3s infinite alternate;
 }
 
 @keyframes idle {
-    50% { transform: scale(1.04); }
+    50% {transform:scale(1.04);}
 }
 
 @keyframes listen {
-    to { transform: scale(1.07); }
+    to {transform:scale(1.07);}
 }
 
 @keyframes talk {
-    to { transform: scale(1.05); }
+    to {transform:scale(1.05);}
 }
 
 #status {
-    color: #42e6c5;
-    font-size: 20px;
+    color:#42e6c5;
+    font-size:20px;
 }
 
 select,button,input {
-    padding: 13px;
-    margin: 7px;
-    border-radius: 20px;
-    border: none;
-    font-size: 16px;
+    padding:14px;
+    margin:8px;
+    border:none;
+    border-radius:25px;
+    font-size:16px;
 }
 
 button {
-    background: #42e6c5;
-    color: #08111f;
-    font-weight: bold;
+    background:#42e6c5;
+    color:#08111f;
+    font-weight:bold;
 }
 
 input {
-    width: 85%;
-    max-width: 400px;
+    width:90%;
+    max-width:450px;
 }
 
 #result {
-    margin: 20px auto;
-    padding: 15px;
-    max-width: 450px;
-    font-size: 18px;
-    line-height: 1.8;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
+    max-width:500px;
+    margin:20px auto;
+    padding:15px;
+    font-size:18px;
+    line-height:1.9;
+    white-space:pre-line;
+    overflow-wrap:anywhere;
+    text-align:start;
+}
+
+.small {
+    color:#aaa;
+    font-size:13px;
 }
 
 </style>
@@ -127,7 +131,8 @@ class="camel" alt="QASWA">
 
 <br>
 
-<input type="text" id="question"
+<input id="question"
+type="text"
 placeholder="Ask QASWA anything...">
 
 <br>
@@ -140,19 +145,23 @@ placeholder="Ask QASWA anything...">
 السلام علیکم! میں قصواء ہوں۔ آپ کی خدمت کے لیے تیار ہوں۔
 </div>
 
+<p class="small">
+QASWA 3.1 | Online Knowledge Assistant
+</p>
+
 <script>
 
 const avatar = document.getElementById("qwas");
 const statusText = document.getElementById("status");
 const result = document.getElementById("result");
 
+function lang() {
+    return document.getElementById("language").value;
+}
+
 function setState(state,message) {
     avatar.className = "circle " + state;
     statusText.innerText = message;
-}
-
-function getLanguage() {
-    return document.getElementById("language").value;
 }
 
 function speak(text) {
@@ -162,39 +171,38 @@ function speak(text) {
     speechSynthesis.cancel();
 
     let voice = new SpeechSynthesisUtterance(text);
-    voice.lang = getLanguage();
+
+    voice.lang = lang();
     voice.rate = 0.9;
 
-    voice.onstart = () => {
+    voice.onstart = () =>
         setState("talk","QASWA Speaking...");
-    };
 
-    voice.onend = () => {
+    voice.onend = () =>
         setState("idle","QASWA Ready");
-    };
 
     speechSynthesis.speak(voice);
 }
 
 function testVoice() {
 
-    let lang = getLanguage();
-
-    if(lang === "ur-PK")
+    if(lang()==="ur-PK")
         speak("السلام علیکم، میں قصواء ہوں۔");
 
-    else if(lang === "ar-SA")
+    else if(lang()==="ar-SA")
         speak("السلام عليكم، أنا قصواء.");
 
     else
-        speak("Hello! I am QASWA.");
+        speak("Hello, I am QASWA.");
 }
+
+// WEBSITE COMMANDS
 
 function openWebsite(text) {
 
-    let t = text.toLowerCase();
+    let t=text.toLowerCase();
 
-    let sites = [
+    let sites=[
         ["google","https://www.google.com"],
         ["گوگل","https://www.google.com"],
         ["youtube","https://www.youtube.com"],
@@ -203,10 +211,10 @@ function openWebsite(text) {
         ["واٹس ایپ","https://wa.me/"]
     ];
 
-    for(let item of sites) {
+    for(let s of sites) {
 
-        if(t.includes(item[0])) {
-            window.open(item[1],"_blank");
+        if(t.includes(s[0])) {
+            window.open(s[1],"_blank");
             return true;
         }
     }
@@ -214,43 +222,118 @@ function openWebsite(text) {
     return false;
 }
 
-// WIKIPEDIA ONLINE SEARCH
+// REMOVE QUESTION WORDS
+
+function cleanQuestion(q) {
+
+    let stopWords = [
+        "what","is","the","of","who","where",
+        "when","why","how","tell","me","about",
+        "please","explain","find","search",
+        "کیا","ہے","ہیں","کا","کی","کے",
+        "بتاؤ","بتائیں","مجھے","کون","کہاں",
+        "کب","کیوں","کیسے","بارے","میں",
+        "معلومات","حاصل","کریں","کرے",
+        "ما","هو","هي","من","أين","متى"
+    ];
+
+    let words=q.toLowerCase()
+        .replace(/[؟?،,.!]/g," ")
+        .split(/\s+/)
+        .filter(w => w && !stopWords.includes(w));
+
+    return words.join(" ");
+}
+
+// WIKIPEDIA SEARCH
 
 async function searchKnowledge(question) {
 
-    let lang = getLanguage();
+    let language =
+        lang()==="ur-PK" ? "ur" :
+        lang()==="ar-SA" ? "ar" : "en";
 
-    let wikiLang =
-        lang === "ur-PK" ? "ur" :
-        lang === "ar-SA" ? "ar" : "en";
+    let query=cleanQuestion(question);
 
-    let api =
-        "https://" + wikiLang +
-        ".wikipedia.org/w/api.php?" +
-        "action=query&list=search&srsearch=" +
-        encodeURIComponent(question) +
-        "&format=json&origin=*&utf8=1";
+    if(!query) query=question;
 
     try {
 
-        let response = await fetch(api);
+        let api =
+        "https://" + language +
+        ".wikipedia.org/w/api.php?" +
+        "action=query&list=search&srsearch=" +
+        encodeURIComponent(query) +
+        "&srlimit=5&format=json&origin=*";
 
-        if(!response.ok) {
-            throw new Error("Network error");
-        }
+        let response=await fetch(api);
 
-        let data = await response.json();
+        if(!response.ok)
+            throw new Error("Search failed");
 
-        if(!data.query.search.length) {
+        let data=await response.json();
+
+        let items=data.query?.search || [];
+
+        if(items.length===0)
             return null;
+
+        // Prefer titles containing question keywords.
+        let words=query.toLowerCase().split(/\s+/);
+
+        items.sort((a,b)=>{
+
+            function score(item) {
+
+                let title=item.title.toLowerCase();
+                let points=0;
+
+                words.forEach(word=>{
+
+                    if(word.length>2 && title.includes(word))
+                        points+=2;
+
+                    if(word.length>2 &&
+                       item.snippet.toLowerCase().includes(word))
+                        points+=1;
+
+                });
+
+                return points;
+            }
+
+            return score(b)-score(a);
+        });
+
+        // Try relevant article summaries.
+        for(let item of items.slice(0,3)) {
+
+            let url =
+            "https://" + language +
+            ".wikipedia.org/api/rest_v1/page/summary/" +
+            encodeURIComponent(item.title);
+
+            let page=await fetch(url);
+
+            if(!page.ok) continue;
+
+            let article=await page.json();
+
+            if(article.type==="disambiguation")
+                continue;
+
+            if(article.extract &&
+               article.extract.length>60) {
+
+                return {
+                    title:article.title,
+                    answer:article.extract,
+                    link:article.content_urls?.desktop?.page || ""
+                };
+            }
         }
 
-        let first = data.query.search[0];
-
-        let summary =
-            first.snippet.replace(/<[^>]*>/g,"");
-
-        return first.title + "\n" + summary;
+        return null;
 
     } catch(error) {
 
@@ -258,122 +341,109 @@ async function searchKnowledge(question) {
     }
 }
 
-// MAIN AI SYSTEM
+// MAIN ANSWER SYSTEM
 
 async function getReply(message) {
 
-    let text = message.toLowerCase();
-    let lang = getLanguage();
+    let t=message.toLowerCase();
+
+    // Greetings
 
     if(
-        text.includes("سلام") ||
-        text.includes("hello") ||
-        text.includes("hi")
+        t.includes("سلام") ||
+        t.includes("hello") ||
+        t.includes("hi")
     ) {
-        return lang === "ur-PK"
-        ? "وعلیکم السلام! آپ کیسے ہیں؟"
-        : lang === "ar-SA"
-        ? "وعليكم السلام!"
-        : "Hello! How can I help you?";
+        return "وعلیکم السلام! میں قصواء ہوں۔ آپ کی کیا مدد کر سکتی ہوں؟";
     }
 
+    // Name
+
     if(
-        text.includes("google") ||
-        text.includes("youtube") ||
-        text.includes("whatsapp") ||
-        text.includes("گوگل") ||
-        text.includes("یوٹیوب") ||
-        text.includes("واٹس ایپ")
+        t.includes("نام") ||
+        t.includes("name") ||
+        t.includes("اسم")
     ) {
+        return "میرا نام قصواء ہے۔";
+    }
+
+    // Time
+
+    if(
+        t.includes("وقت") ||
+        t.includes("time")
+    ) {
+        return "ابھی وقت ہے " +
+        new Date().toLocaleTimeString();
+    }
+
+    // Date
+
+    if(
+        t.includes("تاریخ") ||
+        t.includes("date")
+    ) {
+        return "آج کی تاریخ ہے " +
+        new Date().toLocaleDateString();
+    }
+
+    // Websites
+
+    if(
+        ["google","youtube","whatsapp",
+         "گوگل","یوٹیوب","واٹس ایپ"]
+        .some(x=>t.includes(x))
+    ) {
+
         openWebsite(message);
 
-        return lang === "ur-PK"
-        ? "آپ کی ویب سائٹ کھول رہی ہوں۔"
-        : "Opening your website.";
+        return "آپ کی مطلوبہ ویب سائٹ کھول رہی ہوں۔";
     }
 
-    if(
-        text.includes("time") ||
-        text.includes("وقت")
-    ) {
-        return lang === "ur-PK"
-        ? "ابھی وقت ہے " + new Date().toLocaleTimeString()
-        : "Current time is " + new Date().toLocaleTimeString();
-    }
+    // Calculator
 
-    if(
-        text.includes("date") ||
-        text.includes("تاریخ")
-    ) {
-        return lang === "ur-PK"
-        ? "آج کی تاریخ ہے " + new Date().toLocaleDateString()
-        : "Today's date is " + new Date().toLocaleDateString();
-    }
-
-    if(
-        text.includes("نام") ||
-        text.includes("name")
-    ) {
-        return lang === "ur-PK"
-        ? "میرا نام قصواء ہے۔"
-        : "My name is QASWA.";
-    }
-
-    // Basic calculator
-    let expression = text.match(
+    let match=t.match(
         /(?:calculate|حساب)\s*([0-9+\-*/().\s]+)/
     );
 
-    if(expression) {
+    if(match) {
 
         try {
 
-            let exp = expression[1];
+            let exp=match[1];
 
             if(!/^[0-9+\-*/().\s]+$/.test(exp))
                 throw new Error();
 
-            let answer = Function(
-                '"use strict";return (' + exp + ')'
+            let answer=Function(
+                '"use strict";return ('+exp+')'
             )();
 
             if(!Number.isFinite(answer))
                 throw new Error();
 
-            return "Answer: " + answer;
+            return "جواب ہے: "+answer;
 
         } catch(e) {
 
-            return "Calculation error.";
+            return "حساب میں غلطی ہے۔";
         }
     }
 
-    // Online knowledge search
-    statusText.innerText = "Searching Knowledge...";
+    // Online knowledge
 
-    let knowledge = await searchKnowledge(message);
+    statusText.innerText="Searching relevant information...";
 
-    if(knowledge) {
-        return knowledge;
+    let data=await searchKnowledge(message);
+
+    if(data) {
+
+        return "متعلقہ موضوع: "+data.title+
+        "\n\n"+data.answer+
+        "\n\nSource: Wikipedia\n"+data.link;
     }
 
-    return lang === "ur-PK"
-    ? "معذرت، مجھے اس سوال کا جواب نہیں ملا۔ انٹرنیٹ کنکشن چیک کریں۔"
-    : "Sorry, I could not find an answer. Check your internet connection.";
-}
-
-// TEXT INPUT
-
-async function askText() {
-
-    let question =
-        document.getElementById("question").value.trim();
-
-    if(!question) return;
-
-    result.innerText = "You: " + question;
-
-    await processQuestion(question);
+    return "معذرت، مجھے اس سوال کا قابلِ اعتماد متعلقہ جواب نہیں ملا۔ براہ کرم سوال دوسرے انداز میں لکھیں یا انٹرنیٹ چیک کریں۔";
 }
 
 // PROCESS QUESTION
@@ -382,15 +452,35 @@ async function processQuestion(message) {
 
     setState("listen","QASWA Thinking...");
 
-    result.innerText += "\n\nQASWA is thinking...";
+    result.innerText="QASWA جواب تلاش کر رہی ہے...";
 
-    let reply = await getReply(message);
+    try {
 
-    result.innerText =
-        "You: " + message +
-        "\n\nQASWA: " + reply;
+        let reply=await getReply(message);
 
-    speak(reply);
+        result.innerText=
+        "آپ کا سوال: "+message+
+        "\n\nQASWA: "+reply;
+
+        speak(reply);
+
+    } catch(e) {
+
+        result.innerText="معذرت، جواب حاصل نہیں ہو سکا۔";
+        setState("idle","QASWA Ready");
+    }
+}
+
+// TEXT INPUT
+
+function askText() {
+
+    let q=document.getElementById("question")
+        .value.trim();
+
+    if(!q) return;
+
+    processQuestion(q);
 }
 
 // VOICE INPUT
@@ -398,60 +488,66 @@ async function processQuestion(message) {
 function listen() {
 
     const Recognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
     if(!Recognition) {
 
-        result.innerText =
-            "Voice recognition is not supported. Use Chrome.";
+        result.innerText=
+        "Voice recognition not supported. Please use Chrome.";
 
         return;
     }
 
-    let recognition = new Recognition();
+    let recognition=new Recognition();
 
-    recognition.lang = getLanguage();
-    recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.lang=lang();
+    recognition.continuous=false;
+    recognition.interimResults=false;
 
-    recognition.onstart = () => {
+    recognition.onstart=()=>{
+
         setState("listen","QASWA Listening...");
-        result.innerText = "I'm listening...";
+        result.innerText="میں سن رہی ہوں...";
     };
 
-    recognition.onresult = async (event) => {
+    recognition.onresult=async(event)=>{
 
-        let message = event.results[0][0].transcript;
+        let message=event.results[0][0].transcript;
+
+        document.getElementById("question").value=message;
 
         await processQuestion(message);
     };
 
-    recognition.onerror = (event) => {
+    recognition.onerror=(event)=>{
 
         setState("idle","Voice Error");
 
-        result.innerText = event.error;
+        result.innerText=
+        "Microphone error: "+event.error;
     };
 
-    recognition.onend = () => {
+    recognition.onend=()=>{
 
-        if(!speechSynthesis.speaking) {
+        if(!speechSynthesis.speaking)
             setState("idle","QASWA Ready");
-        }
     };
 
-    recognition.start();
+    try {
+        recognition.start();
+    } catch(e) {
+        setState("idle","Please try again");
+    }
 }
 
 // ENTER KEY
 
 document.getElementById("question")
-.addEventListener("keydown",function(event) {
+.addEventListener("keydown",event=>{
 
-    if(event.key === "Enter") {
+    if(event.key==="Enter")
         askText();
-    }
 
 });
 
