@@ -1,88 +1,278 @@
-export default {
-  async fetch(request, env) {
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QASWA AI</title>
 
-    const allowedOrigin =
-      "https://shahidtrack-cyber.github.io";
+<style>
+* { box-sizing: border-box; }
 
-    const origin = request.headers.get("Origin");
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #08111f;
+  color: white;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
 
-    const headers = {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": allowedOrigin,
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
+.container {
+  width: 90%;
+  max-width: 450px;
+  padding: 25px 15px;
+}
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers });
-    }
+h1 {
+  color: #42e6c5;
+  font-size: 32px;
+  margin-bottom: 5px;
+}
 
-    if (origin !== allowedOrigin) {
-      return new Response(
-        JSON.stringify({ error: "Not allowed" }),
-        { status: 403, headers }
-      );
-    }
+.subtitle {
+  color: #aab8c8;
+  margin-bottom: 30px;
+}
 
-    if (request.method !== "POST") {
-      return new Response(
-        JSON.stringify({ error: "Use POST" }),
-        { status: 405, headers }
-      );
-    }
+.circle {
+  width: 250px;
+  height: 250px;
+  margin: auto;
+  border-radius: 50%;
+  border: 3px solid #42e6c5;
+  box-shadow: 0 0 25px #42e6c577;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  transition: 0.3s;
+}
 
-    try {
-      const body = await request.json();
-      const question = String(body.question || "").trim();
-      const language = body.language || "ur-PK";
+.circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 
-      if (!question || question.length > 2000) {
-        return new Response(
-          JSON.stringify({ error: "Invalid question" }),
-          { status: 400, headers }
-        );
-      }
+.listening {
+  animation: glow 1s infinite alternate;
+}
 
-      const result = await env.AI.run(
-        "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-        {
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are QASWA, a helpful personal AI assistant. " +
-                "Understand the user's question carefully. " +
-                "Answer accurately and naturally. " +
-                "If you do not know something, admit it. " +
-                "Do not invent facts. " +
-                "Reply in Urdu if the user writes Urdu, " +
-                "English if they write English, " +
-                "and Arabic if they write Arabic. " +
-                "Keep answers clear and concise."
-            },
-            {
-              role: "user",
-              content: question
-            }
-          ],
-          max_tokens: 700
-        }
-      );
+@keyframes glow {
+  from { box-shadow: 0 0 15px #42e6c5; }
+  to { box-shadow: 0 0 45px #42e6c5; }
+}
 
-      return new Response(
-        JSON.stringify({
-          answer: result.response || "جواب نہیں مل سکا۔"
-        }),
-        { headers }
-      );
+button {
+  background: #42e6c5;
+  color: #08111f;
+  border: none;
+  padding: 14px 25px;
+  margin: 10px 5px;
+  border-radius: 30px;
+  font-size: 16px;
+  font-weight: bold;
+}
 
-    } catch (error) {
-      return new Response(
-        JSON.stringify({
-          error: "AI service error"
-        }),
-        { status: 500, headers }
-      );
-    }
+button:active { transform: scale(0.96); }
+
+#question {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #42e6c5;
+  background: #152337;
+  color: white;
+  font-size: 16px;
+  margin-top: 25px;
+}
+
+#answer {
+  margin-top: 20px;
+  padding: 15px;
+  background: #152337;
+  border-radius: 12px;
+  line-height: 1.8;
+  min-height: 55px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+#status {
+  color: #42e6c5;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>QASWA AI</h1>
+  <div class="subtitle">Your Personal Voice Assistant</div>
+
+  <div class="circle" id="circle">
+    <img src="happy-desert-camel-stockcake.jpg"
+         alt="QASWA Camel">
+  </div>
+
+  <div id="status">السلام علیکم! میں قَسْوَاء ہوں۔</div>
+
+  <input id="question"
+         type="text"
+         placeholder="اپنا سوال یہاں لکھیں...">
+
+  <br>
+
+  <button onclick="askQaswa()">Send</button>
+  <button onclick="startListening()">🎤 Speak</button>
+  <button onclick="stopSpeaking()">Stop</button>
+
+  <div id="answer">آپ کے جواب کا انتظار ہے۔</div>
+
+</div>
+
+<script>
+const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
+
+const questionBox = document.getElementById("question");
+const answerBox = document.getElementById("answer");
+const statusBox = document.getElementById("status");
+const circle = document.getElementById("circle");
+
+function detectLanguage(text) {
+  if (/[\u0600-\u06FF]/.test(text)) {
+    return "ur-PK";
   }
-};
+  return "en-US";
+}
+
+function speak(text, language) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = language || "ur-PK";
+  speech.rate = 0.9;
+
+  speech.onstart = () => {
+    statusBox.textContent = "QASWA جواب دے رہی ہے...";
+    circle.classList.add("listening");
+  };
+
+  speech.onend = () => {
+    statusBox.textContent = "QASWA تیار ہے۔";
+    circle.classList.remove("listening");
+  };
+
+  window.speechSynthesis.speak(speech);
+}
+
+function stopSpeaking() {
+  window.speechSynthesis.cancel();
+  circle.classList.remove("listening");
+  statusBox.textContent = "آواز بند کر دی گئی۔";
+}
+
+async function askQaswa() {
+  const question = questionBox.value.trim();
+
+  if (!question) {
+    statusBox.textContent = "براہ کرم سوال لکھیں یا بولیں۔";
+    return;
+  }
+
+  if (WORKER_URL === "PASTE_YOUR_WORKER_URL_HERE") {
+    statusBox.textContent = "Worker URL ابھی شامل کرنا باقی ہے۔";
+    return;
+  }
+
+  const language = detectLanguage(question);
+
+  statusBox.textContent = "QASWA سوچ رہی ہے...";
+  answerBox.textContent = "جواب تیار ہو رہا ہے...";
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        question: question,
+        language: language
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Server error");
+    }
+
+    const answer = data.answer || "جواب نہیں مل سکا۔";
+
+    answerBox.textContent = answer;
+    speak(answer, language);
+
+  } catch (error) {
+    answerBox.textContent = "معذرت، رابطے میں مسئلہ ہے۔";
+    statusBox.textContent = "Error: " + error.message;
+  }
+}
+
+function startListening() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusBox.textContent =
+      "اس براؤزر میں Voice Recognition دستیاب نہیں۔";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = navigator.language || "ur-PK";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    statusBox.textContent = "QASWA سن رہی ہے...";
+    circle.classList.add("listening");
+  };
+
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript;
+    questionBox.value = text;
+    circle.classList.remove("listening");
+    askQaswa();
+  };
+
+  recognition.onerror = () => {
+    statusBox.textContent = "مائیک میں مسئلہ ہے۔ دوبارہ کوشش کریں۔";
+    circle.classList.remove("listening");
+  };
+
+  recognition.onend = () => {
+    circle.classList.remove("listening");
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
+
+ابھی "WORKER_URL" کو تبدیل نہ کریں۔ اس میں بعد میں Cloudflare Worker کا اصل لنک ڈالیں گے۔
+
+کوڈ پیسٹ کرکے GitHub میں Commit کریں۔ پھر مجھے صرف بتائیں: "index.html" مکمل ہوگئی۔
+
+اس کے بعد ہم "worker.js" بنائیں گے۔
