@@ -6,59 +6,66 @@
 <title>QASWA AI</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: #08111f;
+  background: radial-gradient(circle at top, #172b40, #08111f 70%);
   color: white;
   font-family: Arial, sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;
+  padding: 20px 0;
 }
 
 .container {
-  width: 90%;
-  max-width: 450px;
-  padding: 25px 15px;
+  width: 92%;
+  max-width: 440px;
+  padding: 20px 15px;
 }
 
 h1 {
   color: #42e6c5;
-  font-size: 32px;
-  margin-bottom: 5px;
+  font-size: 34px;
+  margin: 5px 0;
+  letter-spacing: 2px;
 }
 
 .subtitle {
   color: #aab8c8;
-  margin-bottom: 30px;
+  margin-bottom: 25px;
 }
 
 .circle {
-  width: 250px;
-  height: 250px;
+  width: min(82vw, 300px);
+  height: min(82vw, 300px);
   margin: auto;
   border-radius: 50%;
   border: 3px solid #42e6c5;
   box-shadow: 0 0 25px #42e6c577;
+  background: #101e2d;
   display: flex;
   justify-content: center;
   align-items: center;
   overflow: hidden;
+  padding: 10px;
   transition: 0.3s;
 }
 
 .circle img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  display: block;
 }
 
-.listening {
-  animation: glow 1s infinite alternate;
+.active {
+  animation: glow 1.2s infinite alternate;
 }
 
 @keyframes glow {
@@ -66,45 +73,57 @@ h1 {
   to { box-shadow: 0 0 45px #42e6c5; }
 }
 
-button {
-  background: #42e6c5;
-  color: #08111f;
-  border: none;
-  padding: 14px 25px;
-  margin: 10px 5px;
-  border-radius: 30px;
+#status {
+  color: #42e6c5;
+  margin: 20px 0;
   font-size: 16px;
-  font-weight: bold;
 }
-
-button:active { transform: scale(0.96); }
 
 #question {
   width: 100%;
-  padding: 14px;
-  border-radius: 12px;
+  padding: 15px;
+  border-radius: 14px;
   border: 1px solid #42e6c5;
   background: #152337;
   color: white;
   font-size: 16px;
-  margin-top: 25px;
+  outline: none;
+}
+
+.buttons {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+button {
+  background: #42e6c5;
+  color: #08111f;
+  border: none;
+  padding: 13px 20px;
+  margin: 6px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+button:active {
+  transform: scale(.96);
 }
 
 #answer {
   margin-top: 20px;
-  padding: 15px;
+  padding: 17px;
   background: #152337;
-  border-radius: 12px;
-  line-height: 1.8;
-  min-height: 55px;
-  text-align: center;
+  border: 1px solid #263e53;
+  border-radius: 15px;
+  line-height: 1.9;
+  min-height: 60px;
   overflow-wrap: anywhere;
+  font-size: 16px;
 }
 
-#status {
-  color: #42e6c5;
-  margin-top: 15px;
-}
 </style>
 </head>
 
@@ -112,32 +131,33 @@ button:active { transform: scale(0.96); }
 
 <div class="container">
 
-  <h1>QASWA AI</h1>
-  <div class="subtitle">Your Personal Voice Assistant</div>
+<h1>QASWA AI</h1>
+<div class="subtitle">Your Personal Voice Assistant</div>
 
-  <div class="circle" id="circle">
-    <img src="happy-desert-camel-stockcake.jpg"
-         alt="QASWA Camel">
-  </div>
+<div class="circle" id="circle">
+  <img src="happy-desert-camel-stockcake.jpg"
+       alt="QASWA Camel">
+</div>
 
-  <div id="status">السلام علیکم! میں قَسْوَاء ہوں۔</div>
+<div id="status">السلام علیکم! میں قَسْوَاء ہوں۔</div>
 
-  <input id="question"
-         type="text"
-         placeholder="اپنا سوال یہاں لکھیں...">
+<input id="question"
+       type="text"
+       placeholder="اپنا سوال یہاں لکھیں...">
 
-  <br>
-
+<div class="buttons">
   <button onclick="askQaswa()">Send</button>
   <button onclick="startListening()">🎤 Speak</button>
   <button onclick="stopSpeaking()">Stop</button>
+</div>
 
-  <div id="answer">آپ کے جواب کا انتظار ہے۔</div>
+<div id="answer">آپ کے جواب کا انتظار ہے۔</div>
 
 </div>
 
 <script>
-const WORKER_URL = "https://qaswa-ai.shahidtrack.workers.dev";
+const WORKER_URL =
+"https://qaswa-ai.shahidtrack.workers.dev";
 
 const questionBox = document.getElementById("question");
 const answerBox = document.getElementById("answer");
@@ -146,28 +166,56 @@ const circle = document.getElementById("circle");
 
 function detectLanguage(text) {
   if (/[\u0600-\u06FF]/.test(text)) {
-    return "ur-PK";
+    if (/[پچژگٹڈڑںھہے]/.test(text)) return "ur-PK";
+    return "ar-SA";
   }
   return "en-US";
 }
 
 function speak(text, language) {
-  if (!("speechSynthesis" in window)) return;
+  if (!window.speechSynthesis) {
+    statusBox.textContent = "آواز کی سہولت دستیاب نہیں۔";
+    return;
+  }
 
   window.speechSynthesis.cancel();
 
   const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = language || "ur-PK";
-  speech.rate = 0.9;
+  speech.lang = language;
+  speech.rate = 0.85;
+  speech.pitch = 1;
+  speech.volume = 1;
+
+  const voices = window.speechSynthesis.getVoices();
+
+  let voice = voices.find(v =>
+    v.lang.toLowerCase() === language.toLowerCase()
+  );
+
+  if (!voice) {
+    const prefix = language.split("-")[0].toLowerCase();
+    voice = voices.find(v =>
+      v.lang.toLowerCase().startsWith(prefix)
+    );
+  }
+
+  if (voice) {
+    speech.voice = voice;
+  }
 
   speech.onstart = () => {
     statusBox.textContent = "QASWA جواب دے رہی ہے...";
-    circle.classList.add("listening");
+    circle.classList.add("active");
   };
 
   speech.onend = () => {
     statusBox.textContent = "QASWA تیار ہے۔";
-    circle.classList.remove("listening");
+    circle.classList.remove("active");
+  };
+
+  speech.onerror = () => {
+    statusBox.textContent = "آواز چلانے میں مسئلہ ہے۔";
+    circle.classList.remove("active");
   };
 
   window.speechSynthesis.speak(speech);
@@ -175,7 +223,7 @@ function speak(text, language) {
 
 function stopSpeaking() {
   window.speechSynthesis.cancel();
-  circle.classList.remove("listening");
+  circle.classList.remove("active");
   statusBox.textContent = "آواز بند کر دی گئی۔";
 }
 
@@ -234,39 +282,39 @@ function startListening() {
 
   const recognition = new SpeechRecognition();
 
-  recognition.lang = navigator.language || "ur-PK";
+  recognition.lang = "ur-PK";
   recognition.continuous = false;
   recognition.interimResults = false;
 
   recognition.onstart = () => {
     statusBox.textContent = "QASWA سن رہی ہے...";
-    circle.classList.add("listening");
+    circle.classList.add("active");
   };
 
   recognition.onresult = (event) => {
-    const text = event.results[0][0].transcript;
-    questionBox.value = text;
-    circle.classList.remove("listening");
+    questionBox.value =
+      event.results[0][0].transcript;
+
+    circle.classList.remove("active");
     askQaswa();
   };
 
   recognition.onerror = () => {
-    statusBox.textContent = "مائیک میں مسئلہ ہے۔ دوبارہ کوشش کریں۔";
-    circle.classList.remove("listening");
+    statusBox.textContent = "مائیک میں مسئلہ ہے۔";
+    circle.classList.remove("active");
   };
 
   recognition.onend = () => {
-    circle.classList.remove("listening");
+    circle.classList.remove("active");
   };
 
   recognition.start();
 }
+
+window.speechSynthesis.onvoiceschanged = () => {
+  window.speechSynthesis.getVoices();
+};
 </script>
 
 </body>
 </html>
-
-Commit message:
-"Connect QASWA to Cloudflare AI"
-
-پیسٹ کرکے Commit کر دیں۔ پھر مجھے بتائیں، ہم QASWA کا پہلا ٹیسٹ کریں گے۔
