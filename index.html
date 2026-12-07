@@ -137,7 +137,7 @@ button:active { transform: scale(0.96); }
 </div>
 
 <script>
-const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
+const WORKER_URL = "https://qaswa-ai.shahidtrack.workers.dev";
 
 const questionBox = document.getElementById("question");
 const answerBox = document.getElementById("answer");
@@ -184,11 +184,6 @@ async function askQaswa() {
 
   if (!question) {
     statusBox.textContent = "براہ کرم سوال لکھیں یا بولیں۔";
-    return;
-  }
-
-  if (WORKER_URL === "PASTE_YOUR_WORKER_URL_HERE") {
-    statusBox.textContent = "Worker URL ابھی شامل کرنا باقی ہے۔";
     return;
   }
 
@@ -271,8 +266,7 @@ function startListening() {
 </body>
 </html>
 
-ابھی "WORKER_URL" کو تبدیل نہ کریں۔ اس میں بعد میں Cloudflare Worker کا اصل لنک ڈالیں گے۔
+Commit message:
+"Connect QASWA to Cloudflare AI"
 
-کوڈ پیسٹ کرکے GitHub میں Commit کریں۔ پھر مجھے صرف بتائیں: "index.html" مکمل ہوگئی۔
-
-اس کے بعد ہم "worker.js" بنائیں گے۔
+پیسٹ کرکے Commit کر دیں۔ پھر مجھے بتائیں، ہم QASWA کا پہلا ٹیسٹ کریں گے۔
