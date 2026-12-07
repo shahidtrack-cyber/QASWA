@@ -3,317 +3,333 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QASWA AI</title>
+<title>QASWA AI 4.0</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#08111f;
+ color:white;
+ font-family:Arial,sans-serif;
+ text-align:center;
+ padding:20px;
 }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: radial-gradient(circle at top, #172b40, #08111f 70%);
-  color: white;
-  font-family: Arial, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  padding: 20px 0;
+h1{color:#42e6c5;margin-bottom:5px}
+.subtitle{color:#aab8c8}
+.camel-box{
+ width:250px;height:250px;
+ border:3px solid #42e6c5;
+ border-radius:50%;
+ margin:25px auto;
+ display:flex;align-items:center;justify-content:center;
+ box-shadow:0 0 30px #42e6c555;
+ overflow:hidden;
 }
-
-.container {
-  width: 92%;
-  max-width: 440px;
-  padding: 20px 15px;
+.camel-box img{
+ width:100%;height:100%;
+ object-fit:contain;
+ padding:12px;
 }
-
-h1 {
-  color: #42e6c5;
-  font-size: 34px;
-  margin: 5px 0;
-  letter-spacing: 2px;
+button{
+ background:#42e6c5;
+ color:#08111f;
+ border:0;border-radius:10px;
+ padding:12px 18px;
+ margin:5px;
+ font-size:16px;
+ font-weight:bold;
 }
-
-.subtitle {
-  color: #aab8c8;
-  margin-bottom: 25px;
+input{
+ width:90%;max-width:500px;
+ padding:14px;border-radius:10px;
+ border:1px solid #42e6c5;
+ background:#152337;color:white;
+ font-size:16px;
 }
-
-.circle {
-  width: min(82vw, 300px);
-  height: min(82vw, 300px);
-  margin: auto;
-  border-radius: 50%;
-  border: 3px solid #42e6c5;
-  box-shadow: 0 0 25px #42e6c577;
-  background: #101e2d;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  padding: 10px;
-  transition: 0.3s;
+#answer{
+ max-width:550px;
+ margin:18px auto;
+ padding:15px;
+ background:#152337;
+ border-radius:12px;
+ line-height:1.8;
+ min-height:50px;
 }
-
-.circle img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
+.panel{
+ max-width:500px;
+ margin:20px auto;
+ padding:15px;
+ background:#152337;
+ border-radius:12px;
 }
-
-.active {
-  animation: glow 1.2s infinite alternate;
+.prayer{
+ display:flex;
+ justify-content:space-between;
+ padding:9px;
+ border-bottom:1px solid #34445a;
 }
-
-@keyframes glow {
-  from { box-shadow: 0 0 15px #42e6c5; }
-  to { box-shadow: 0 0 45px #42e6c5; }
-}
-
-#status {
-  color: #42e6c5;
-  margin: 20px 0;
-  font-size: 16px;
-}
-
-#question {
-  width: 100%;
-  padding: 15px;
-  border-radius: 14px;
-  border: 1px solid #42e6c5;
-  background: #152337;
-  color: white;
-  font-size: 16px;
-  outline: none;
-}
-
-.buttons {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 12px;
-}
-
-button {
-  background: #42e6c5;
-  color: #08111f;
-  border: none;
-  padding: 13px 20px;
-  margin: 6px;
-  border-radius: 30px;
-  font-size: 15px;
-  font-weight: bold;
-}
-
-button:active {
-  transform: scale(.96);
-}
-
-#answer {
-  margin-top: 20px;
-  padding: 17px;
-  background: #152337;
-  border: 1px solid #263e53;
-  border-radius: 15px;
-  line-height: 1.9;
-  min-height: 60px;
-  overflow-wrap: anywhere;
-  font-size: 16px;
-}
-
+.small{font-size:13px;color:#aab8c8}
 </style>
 </head>
 
 <body>
 
-<div class="container">
+<h1>QASWA AI 4.0</h1>
+<div class="subtitle">Your Personal AI Assistant</div>
 
-<h1>QASWA AI</h1>
-<div class="subtitle">Your Personal Voice Assistant</div>
-
-<div class="circle" id="circle">
-  <img src="happy-desert-camel-stockcake.jpg"
-       alt="QASWA Camel">
+<div class="camel-box">
+<img src="happy-desert-camel-stockcake.jpg" alt="QASWA Camel">
 </div>
 
-<div id="status">السلام علیکم! میں قَسْوَاء ہوں۔</div>
+<div id="status">السلام علیکم Boss! قَسْوَاء آپ کی خدمت میں حاضر ہے۔</div>
 
-<input id="question"
-       type="text"
-       placeholder="اپنا سوال یہاں لکھیں...">
+<br>
 
-<div class="buttons">
-  <button onclick="askQaswa()">Send</button>
-  <button onclick="startListening()">🎤 Speak</button>
-  <button onclick="stopSpeaking()">Stop</button>
+<input id="question" type="text"
+placeholder="Boss! اپنا سوال یہاں لکھیں...">
+
+<br><br>
+
+<button onclick="askQaswa()">Send</button>
+<button onclick="startListening()">🎤 Speak</button>
+<button onclick="stopSpeaking()">Stop</button>
+
+<div id="answer">Boss! آپ کیا جاننا چاہتے ہیں؟</div>
+
+<div class="panel">
+<h3>🕌 کراچی کے نماز کے اوقات</h3>
+<div class="small">حنفی طریقہ • ہر نماز سے 10 منٹ پہلے یاددہانی</div>
+<div id="prayers">نماز کے اوقات حاصل ہو رہے ہیں...</div>
+<button onclick="enableReminders()">🔔 یاددہانی فعال کریں</button>
+<div id="reminderStatus" class="small">
+یاددہانی ابھی فعال نہیں۔
 </div>
-
-<div id="answer">آپ کے جواب کا انتظار ہے۔</div>
-
 </div>
 
 <script>
 const WORKER_URL =
 "https://qaswa-ai.shahidtrack.workers.dev";
 
-const questionBox = document.getElementById("question");
-const answerBox = document.getElementById("answer");
-const statusBox = document.getElementById("status");
-const circle = document.getElementById("circle");
+let recognition;
+let spokenAlerts = JSON.parse(
+ localStorage.getItem("qaswaAlerts") || "{}"
+);
 
-function detectLanguage(text) {
-  if (/[\u0600-\u06FF]/.test(text)) {
-    if (/[پچژگٹڈڑںھہے]/.test(text)) return "ur-PK";
-    return "ar-SA";
-  }
-  return "en-US";
+let prayerTimes = {};
+
+function detectLanguage(text){
+ if(/[\u0600-\u06FF]/.test(text)){
+  if(/[ٹڈڑںھہےگ]/.test(text)) return "ur";
+  return "ar";
+ }
+ return "en";
 }
 
-function speak(text, language) {
-  if (!window.speechSynthesis) {
-    statusBox.textContent = "آواز کی سہولت دستیاب نہیں۔";
-    return;
+function speak(text,lang="ur"){
+ if(!("speechSynthesis" in window)) return;
+
+ speechSynthesis.cancel();
+
+ let utterance = new SpeechSynthesisUtterance(text);
+
+ utterance.lang =
+ lang==="ur" ? "ur-PK" :
+ lang==="ar" ? "ar-SA" : "en-US";
+
+ utterance.rate = 0.88;
+ utterance.pitch = 1.05;
+
+ speechSynthesis.speak(utterance);
+}
+
+function stopSpeaking(){
+ speechSynthesis.cancel();
+}
+
+async function askQaswa(){
+ const input=document.getElementById("question");
+ const question=input.value.trim();
+
+ if(!question) return;
+
+ document.getElementById("answer").innerText=
+ "Boss! میں آپ کے سوال کا جواب تلاش کر رہی ہوں...";
+
+ const lang=detectLanguage(question);
+
+ try{
+  const response=await fetch(WORKER_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({message:question})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Worker error");
   }
 
-  window.speechSynthesis.cancel();
+  const answer=
+   data.response ||
+   data.answer ||
+   data.result ||
+   "Boss! مجھے جواب موصول نہیں ہوا۔";
 
-  const speech = new SpeechSynthesisUtterance(text);
-  speech.lang = language;
-  speech.rate = 0.85;
-  speech.pitch = 1;
-  speech.volume = 1;
+  document.getElementById("answer").innerText=answer;
+  speak(answer,lang);
 
-  const voices = window.speechSynthesis.getVoices();
+ }catch(error){
+  document.getElementById("answer").innerText=
+   "Boss! رابطے میں مسئلہ ہے: "+error.message;
+ }
 
-  let voice = voices.find(v =>
-    v.lang.toLowerCase() === language.toLowerCase()
+ input.value="";
+}
+
+function startListening(){
+ const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+ if(!SpeechRecognition){
+  alert("Boss! اس براؤزر میں Voice Recognition دستیاب نہیں۔");
+  return;
+ }
+
+ recognition=new SpeechRecognition();
+ recognition.lang="ur-PK";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+  document.getElementById("status").innerText=
+  "Boss! میں سن رہی ہوں...";
+ };
+
+ recognition.onresult=(event)=>{
+  const text=event.results[0][0].transcript;
+  document.getElementById("question").value=text;
+  askQaswa();
+ };
+
+ recognition.onerror=()=>{
+  document.getElementById("status").innerText=
+  "Boss! آواز سننے میں مسئلہ ہوا۔ دوبارہ کوشش کریں۔";
+ };
+
+ recognition.start();
+}
+
+async function loadPrayerTimes(){
+ try{
+  const url=
+  "https://api.aladhan.com/v1/timingsByCity?city=Karachi&country=Pakistan&method=1&school=1";
+
+  const response=await fetch(url);
+  const data=await response.json();
+
+  if(data.code!==200) throw new Error("Prayer API error");
+
+  const t=data.data.timings;
+
+  prayerTimes={
+   Fajr:t.Fajr,
+   Dhuhr:t.Dhuhr,
+   Asr:t.Asr,
+   Maghrib:t.Maghrib,
+   Isha:t.Isha
+  };
+
+  const names={
+   Fajr:"فجر",
+   Dhuhr:"ظہر",
+   Asr:"عصر",
+   Maghrib:"مغرب",
+   Isha:"عشاء"
+  };
+
+  document.getElementById("prayers").innerHTML=
+   Object.entries(prayerTimes).map(([key,time])=>
+    `<div class="prayer">
+      <span>${names[key]}</span>
+      <b>${time}</b>
+    </div>`
+   ).join("");
+
+  document.getElementById("reminderStatus").innerText=
+  "نماز کے اوقات اپ ڈیٹ ہو گئے ہیں۔";
+
+ }catch(error){
+  document.getElementById("prayers").innerText=
+  "Boss! نماز کے اوقات حاصل نہیں ہو سکے۔ انٹرنیٹ چیک کریں۔";
+ }
+}
+
+function enableReminders(){
+ if(!("Notification" in window)){
+  alert("اس براؤزر میں Notifications دستیاب نہیں۔");
+  return;
+ }
+
+ Notification.requestPermission().then(permission=>{
+  if(permission==="granted"){
+   localStorage.setItem("qaswaReminders","on");
+   document.getElementById("reminderStatus").innerText=
+   "Boss! نماز کی یاددہانی فعال ہو گئی ہے۔";
+   speak("جی Boss! نماز کی یاددہانی فعال کر دی گئی ہے۔","ur");
+  }else{
+   alert("Boss! یاددہانی کے لیے Notification اجازت ضروری ہے۔");
+  }
+ });
+}
+
+function checkPrayerReminders(){
+ if(localStorage.getItem("qaswaReminders")!=="on") return;
+
+ const now=new Date();
+ const today=now.toISOString().slice(0,10);
+
+ for(const [name,time] of Object.entries(prayerTimes)){
+  const [hour,minute]=time.split(":").map(Number);
+  const prayerDate=new Date();
+  prayerDate.setHours(hour,minute,0,0);
+
+  const difference=Math.floor(
+   (prayerDate.getTime()-now.getTime())/60000
   );
 
-  if (!voice) {
-    const prefix = language.split("-")[0].toLowerCase();
-    voice = voices.find(v =>
-      v.lang.toLowerCase().startsWith(prefix)
-    );
-  }
+  const alerts=[
+   {minutes:10,key:"before",message:`Boss! ${name} کی نماز میں 10 منٹ باقی ہیں۔`},
+   {minutes:0,key:"time",message:`Boss! ${name} کی نماز کا وقت ہو گیا ہے، نماز ادا کر لیجیے۔`}
+  ];
 
-  if (voice) {
-    speech.voice = voice;
-  }
+  for(const alert of alerts){
+   const id=`${today}-${name}-${alert.key}`;
 
-  speech.onstart = () => {
-    statusBox.textContent = "QASWA جواب دے رہی ہے...";
-    circle.classList.add("active");
-  };
+   if(difference===alert.minutes && !spokenAlerts[id]){
+    speak(alert.message,"ur");
 
-  speech.onend = () => {
-    statusBox.textContent = "QASWA تیار ہے۔";
-    circle.classList.remove("active");
-  };
-
-  speech.onerror = () => {
-    statusBox.textContent = "آواز چلانے میں مسئلہ ہے۔";
-    circle.classList.remove("active");
-  };
-
-  window.speechSynthesis.speak(speech);
-}
-
-function stopSpeaking() {
-  window.speechSynthesis.cancel();
-  circle.classList.remove("active");
-  statusBox.textContent = "آواز بند کر دی گئی۔";
-}
-
-async function askQaswa() {
-  const question = questionBox.value.trim();
-
-  if (!question) {
-    statusBox.textContent = "براہ کرم سوال لکھیں یا بولیں۔";
-    return;
-  }
-
-  const language = detectLanguage(question);
-
-  statusBox.textContent = "QASWA سوچ رہی ہے...";
-  answerBox.textContent = "جواب تیار ہو رہا ہے...";
-
-  try {
-    const response = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        question: question,
-        language: language
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Server error");
+    if(Notification.permission==="granted"){
+     new Notification("QASWA AI 4.0",{
+      body:alert.message
+     });
     }
 
-    const answer = data.answer || "جواب نہیں مل سکا۔";
-
-    answerBox.textContent = answer;
-    speak(answer, language);
-
-  } catch (error) {
-    answerBox.textContent = "معذرت، رابطے میں مسئلہ ہے۔";
-    statusBox.textContent = "Error: " + error.message;
+    spokenAlerts[id]=true;
+    localStorage.setItem(
+     "qaswaAlerts",
+     JSON.stringify(spokenAlerts)
+    );
+   }
   }
+ }
 }
 
-function startListening() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    statusBox.textContent =
-      "اس براؤزر میں Voice Recognition دستیاب نہیں۔";
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = "ur-PK";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-
-  recognition.onstart = () => {
-    statusBox.textContent = "QASWA سن رہی ہے...";
-    circle.classList.add("active");
-  };
-
-  recognition.onresult = (event) => {
-    questionBox.value =
-      event.results[0][0].transcript;
-
-    circle.classList.remove("active");
-    askQaswa();
-  };
-
-  recognition.onerror = () => {
-    statusBox.textContent = "مائیک میں مسئلہ ہے۔";
-    circle.classList.remove("active");
-  };
-
-  recognition.onend = () => {
-    circle.classList.remove("active");
-  };
-
-  recognition.start();
-}
-
-window.speechSynthesis.onvoiceschanged = () => {
-  window.speechSynthesis.getVoices();
-};
+loadPrayerTimes();
+setInterval(checkPrayerReminders,15000);
+setInterval(loadPrayerTimes,6*60*60*1000);
 </script>
 
 </body>
